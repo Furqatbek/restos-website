@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
-import { isAdmin, unauthorized } from '@/lib/admin';
+import { isAdmin, unauthorized, adminKeyRedirect } from '@/lib/admin';
 import { listLeads, updateLead, deleteLead, addManualLead } from '@/lib/leads';
 import { renderBoard } from '@/lib/leadsBoard';
 
@@ -11,6 +11,12 @@ import { renderBoard } from '@/lib/leadsBoard';
 export function GET(req) {
   if (!isAdmin(req)) return unauthorized();
   const { searchParams } = new URL(req.url);
+  // Arrived with ?key=: swap it for a cookie and reload without it, so the key
+  // is not left in the address bar, the page's links or a saved copy.
+  if (searchParams.get('format') !== 'json') {
+    const clean = adminKeyRedirect(req);
+    if (clean) return clean;
+  }
   const leads = listLeads();
   if (searchParams.get('format') === 'json') return NextResponse.json(leads);
 

@@ -1,16 +1,23 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import db from '@/lib/db';
-import { isAdmin, unauthorized } from '@/lib/admin';
+import { isAdmin, unauthorized, adminKeyRedirect } from '@/lib/admin';
 import { buildFunnel } from '@/lib/funnel';
 import { outcomesBySource } from '@/lib/leads';
 
 // Owner-only report: where visitors leave without leaving a phone number.
 // Open in a browser:  https://restos.uz/api/funnel?key=ADMIN_TOKEN&days=30
+// (the first visit stores a cookie; after that https://restos.uz/api/funnel is enough)
 // Add &format=json for the raw numbers.
 export function GET(req) {
   if (!isAdmin(req)) return unauthorized();
   const { searchParams } = new URL(req.url);
+  // Arrived with ?key=: swap it for a cookie and reload without it, so the key
+  // is not left in the address bar, the page's links or a saved copy.
+  if (searchParams.get('format') !== 'json') {
+    const clean = adminKeyRedirect(req);
+    if (clean) return clean;
+  }
   const days = Math.min(Math.max(parseInt(searchParams.get('days') || '30', 10) || 30, 1), 365);
 
   const rows = db
@@ -62,16 +69,18 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}td.w{
 nav a{margin-right:12px;color:#0f2d24}.wrap{overflow-x:auto}
 </style></head><body><main>
 <h1>Where visitors leave · last ${days} days</h1>
-<p>${r.visits} visits. A visit is one browser tab; crawlers are not counted.</p>
+<p>${r.visits} visits. A visit is one browser tab; known crawlers and your own browser are not counted.</p>
+<p><strong>${r.active} visits showed activity</strong> (scrolled, clicked, opened a second page, or stayed over 3 seconds). The other ${r.noActivity} opened one page and were gone at once: automated visitors and instant bounces, which cannot be told apart.</p>
 <nav>${[7, 30, 90].map((d) => `<a href="${esc(link(d))}">${d} days</a>`).join('')}</nav>
 
 <h2>The funnel</h2>
 <p>How many visits got this far. "Of previous" compares each step with the one it follows (form steps follow each other; the first three compare with all visits). The lowest percentage is where most people stop.</p>
 <div class="wrap"><table><thead><tr><th>Step</th><th>Visits</th><th>Of all</th><th>Of previous</th><th></th></tr></thead><tbody>${steps}</tbody></table></div>
 <p>Called or wrote instead of filling a form: ${Object.entries(r.contacts).map(([k, v]) => `${esc(k)} ${v}`).join(', ') || 'none yet'}.</p>
+<p>The "Not sure where to start?" card appeared in ${r.helpShown} visits. It opens by itself, so it counts as a click or an opened form only when someone types in it.</p>
 
 <h2>Visits that ended with nothing: where they stopped</h2>
-<p>${r.noResult.visits} visits left no number and did not call or write.${r.noResult.medianSeconds != null ? ` Half of them left within ${r.noResult.medianSeconds} second${r.noResult.medianSeconds === 1 ? '' : 's'} on their last page.` : ''}</p>
+<p>${r.noResult.visits} visits left no number and did not call or write.${r.noResult.medianSeconds != null ? ` Of the ${r.noResult.timed} whose browser reported when they left, half stayed ${r.noResult.medianSeconds} second${r.noResult.medianSeconds === 1 ? '' : 's'} or less on their last page.` : ''}${r.noResult.noLeaveSignal ? ` ${r.noResult.noLeaveSignal} reported no leave at all.` : ''}</p>
 <div class="wrap">${table(['Last page', 'Visits'], r.noResult.pages)}</div>
 <h2>Last part of the page they saw</h2>
 <p>hero = top of the homepage, modules, pricing, testimonials, migration, faq, trial = the call-to-action band, footer.</p>
@@ -80,7 +89,7 @@ nav a{margin-right:12px;color:#0f2d24}.wrap{overflow-x:auto}
 <div class="wrap">${table(['Scrolled', 'Visits'], r.noResult.depth)}</div>
 
 <h2>Forms</h2>
-<p>"Closed before typing" = opened the form and closed it untouched. "Closed half-filled" = started and gave up.</p>
+<p>"Closed before typing" = opened the form and closed it untouched. "Closed half-filled" = started and gave up. For the card, "Opened" means it appeared.</p>
 <div class="wrap">${table(['Form', 'Opened', 'Started', 'Sent', 'Closed before typing', 'Closed half-filled', 'Closed after an error'], forms)}</div>
 <h2>Last field touched before giving up</h2>
 <div class="wrap">${table(['Form · field', 'Times'], r.abandonField)}</div>

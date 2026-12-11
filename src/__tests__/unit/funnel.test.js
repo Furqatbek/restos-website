@@ -61,4 +61,44 @@ describe('funnel report', () => {
   it('copes with no data', () => {
     expect(buildFunnel([]).visits).toBe(0);
   });
+
+  // The help card opens by itself; it used to count as a click and an opened form.
+  it('does not count the help card appearing as a click', () => {
+    const r2 = buildFunnel([
+      ev('h', 'page_view', { path: '/uz' }),
+      ev('h', 'scroll_depth', { percent: 25, path: '/uz' }),
+      ev('h', 'form_open', { form: 'help' }),
+      ev('h', 'form_close', { form: 'help', stage: 'not_started' }),
+    ]);
+    const n = (key) => r2.steps.find((s) => s.key === key).count;
+    expect(n('clicked')).toBe(0);
+    expect(n('opened')).toBe(0);
+    expect(r2.helpShown).toBe(1);
+  });
+
+  it('separates visits with no sign of a person', () => {
+    const r2 = buildFunnel([
+      ev('bot', 'page_view', { path: '/en' }),
+      ev('bounce', 'page_view', { path: '/en' }), ev('bounce', 'page_leave', { path: '/en', percent: 0, seconds: 1 }),
+      ev('reader', 'page_view', { path: '/uz' }), ev('reader', 'page_leave', { path: '/uz', percent: 0, seconds: 40 }),
+    ]);
+    expect(r2.visits).toBe(3);
+    expect(r2.noActivity).toBe(2);
+    expect(r2.active).toBe(1);
+    expect(r2.noResult.noLeaveSignal).toBe(1);
+  });
+
+  // A visitor who switched apps and came back reports several leaves; the
+  // scroll events, not the first leave, say how far they got.
+  it('takes exit depth from scroll events and the longest stay', () => {
+    const r2 = buildFunnel([
+      ev('s', 'page_view', { path: '/uz' }),
+      ev('s', 'page_leave', { path: '/uz', percent: 0, seconds: 1 }),
+      ev('s', 'scroll_depth', { percent: 75, path: '/uz' }),
+      ev('s', 'page_leave', { path: '/uz', percent: 75, seconds: 90 }),
+    ]);
+    expect(r2.noResult.depth).toEqual([['75%', 1]]);
+    expect(r2.noResult.medianSeconds).toBe(90);
+    expect(r2.noActivity).toBe(0);
+  });
 });

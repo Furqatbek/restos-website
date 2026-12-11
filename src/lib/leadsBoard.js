@@ -126,10 +126,10 @@ details.add summary{cursor:pointer;font-weight:600;color:#0f2d24}
 <div class="toast" id="toast"></div>
 <script>
 (() => {
-  const key = new URLSearchParams(location.search).get('key') || '';
+  // Signed in by the owner cookie (set when the page was opened with ?key=).
   const T = ${JSON.stringify({ saved: t.saved, error: t.error, confirmDel: t.confirmDel }).replace(/</g, '\\u003c')};
   const toast = (msg) => { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1500); };
-  const api = (method, body) => fetch('/api/leads', { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify(body) })
+  const api = (method, body) => fetch('/api/leads', { method, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const counts = () => document.querySelectorAll('.col').forEach((c) => { c.querySelector('h2 .count').textContent = c.querySelectorAll('.card').length; });
   const ref = (card) => ({ table: card.dataset.table, id: Number(card.dataset.id) });

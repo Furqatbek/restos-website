@@ -51,6 +51,9 @@ export function buildFunnel(rows) {
   const landings = {};
   const langs = {};
   let noResult = 0;
+  let noActivity = 0;
+  let helpShown = 0;
+  let noLeaveSignal = 0;
 
   for (const events of sessions.values()) {
     const views = events.filter((e) => e.event_type === 'page_view');
@@ -64,12 +67,23 @@ export function buildFunnel(rows) {
       visited: true,
       scrolled: has('scroll_depth', (d) => d.percent >= 50),
       pricing: has('section_view', (d) => d.section === 'pricing'),
-      clicked: has('cta_click') || contacted || has('form_open'),
-      opened: has('form_open'),
+      // The help card opens by itself, so its appearing is neither a click nor
+      // an opened form; typing into it is both.
+      clicked: has('cta_click') || contacted || has('form_start'),
+      opened: has('form_open', (d) => d.form !== 'help') || has('form_start', (d) => d.form === 'help'),
       started: has('form_start'),
       lead,
     };
     for (const s of STEPS) if (step[s.key]) reached[s.key] += 1;
+    if (has('form_open', (d) => d.form === 'help')) helpShown += 1;
+
+    // No sign of a person reading: one page, no scroll, no click, and gone
+    // within 3 seconds or without the browser reporting a leave at all. These
+    // are automated visitors and instant bounces; they cannot be told apart.
+    const allLeaves = events.filter((e) => e.event_type === 'page_leave');
+    const longest = allLeaves.reduce((m, e) => Math.max(m, e.data.seconds || 0), 0);
+    const idle = views.length === 1 && !has('scroll_depth') && !step.clicked && !has('social_click') && longest <= 3;
+    if (idle) noActivity += 1;
 
     for (const e of events) {
       const d = e.data;
@@ -107,12 +121,18 @@ export function buildFunnel(rows) {
     // Where the visits that produced nothing ended.
     if (!lead && !contacted) {
       noResult += 1;
-      const leaves = events.filter((e) => e.event_type === 'page_leave');
+      const leaves = allLeaves;
       const last = leaves.length ? leaves[leaves.length - 1].data : { path: views[views.length - 1].data.path };
       inc(exitPages, last.path || '?');
       if (last.last_section) inc(exitSections, last.last_section);
-      inc(exitDepth, `${last.percent ?? 0}%`);
-      if (typeof last.seconds === 'number') exitSeconds.push(last.seconds);
+      // Depth from the scroll events themselves, which arrive as they happen;
+      // a leave report can be missing or early.
+      const deepest = events
+        .filter((e) => e.event_type === 'scroll_depth' && (!e.data.path || e.data.path === last.path))
+        .reduce((m, e) => Math.max(m, e.data.percent || 0), last.percent || 0);
+      inc(exitDepth, `${deepest}%`);
+      if (leaves.length) exitSeconds.push(leaves.filter((e) => e.data.path === last.path).reduce((m, e) => Math.max(m, e.data.seconds || 0), 0));
+      else noLeaveSignal += 1;
     }
   }
 
@@ -122,6 +142,9 @@ export function buildFunnel(rows) {
 
   return {
     visits,
+    noActivity,
+    active: visits - noActivity,
+    helpShown,
     steps: STEPS.map((s) => ({
       ...s,
       count: reached[s.key],
@@ -132,6 +155,8 @@ export function buildFunnel(rows) {
     noResult: {
       visits: noResult,
       medianSeconds: median,
+      timed: exitSeconds.length,
+      noLeaveSignal,
       pages: top(exitPages),
       sections: top(exitSections),
       depth: top(exitDepth),

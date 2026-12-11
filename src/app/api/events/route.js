@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
-import { isAdmin, unauthorized } from '@/lib/admin';
+import { isAdmin, unauthorized, hasAdminCookie } from '@/lib/admin';
 import db from '@/lib/db';
 import { pruneOldData } from '@/lib/retention';
 
@@ -33,6 +33,10 @@ export async function POST(req) {
   // Crawlers that run JavaScript would otherwise count as visitors who left.
   if (BOT.test(req.headers.get('user-agent') || '')) {
     return NextResponse.json({ ok: true, skipped: 'bot' });
+  }
+  // The owner's own browser (it holds the report cookie) is not a visitor.
+  if (hasAdminCookie(req)) {
+    return NextResponse.json({ ok: true, skipped: 'owner' });
   }
 
   // No IP address: the statistics never need one, and the privacy policy

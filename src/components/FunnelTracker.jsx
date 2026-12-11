@@ -79,7 +79,14 @@ export default function FunnelTracker() {
         last_section: lastSection || undefined,
       }, lang, { beacon: true });
     };
-    const onHide = () => { if (document.visibilityState === 'hidden') leave(); };
+    // Switching to another app and back is not the end of the visit: report
+    // again at the next hide, so the last report carries the real time and
+    // depth. (It used to stop at the first one, which made a visitor who
+    // glanced at a message look like a one-second bounce.)
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') leave();
+      else left = false;
+    };
     document.addEventListener('visibilitychange', onHide);
     window.addEventListener('pagehide', leave);
 
