@@ -79,19 +79,22 @@ export function GET() {
 - POS runs on iPad, Android tablet or PC. Printers and kitchen screens are installed on request, sized to the number of kitchen stations.
 - Works offline: the POS keeps selling without internet and syncs when the connection returns.
 - Delivery integrations: Uzum Tezkor, Express24, Yandex Eats — all in one inbox, on one printer.
-- Languages: Russian, Uzbek (Latin), Uzbek (Cyrillic), Karakalpak, English.
-- Contact: +998 94 114 3232 · https://t.me/restos_blog · https://instagram.com/restos.uz
+- Languages: Uzbek (Latin, the main one), Russian, Uzbek (Cyrillic), Karakalpak, English.
+- Contact: +998 94 114 3232 · Telegram https://t.me/furqaty · https://instagram.com/restos.uz
 
 ## Site structure
 
-Every page exists per language under a locale prefix: /en, /ru, /uz, /uz-cyr, /kaa.
-For example the homepage in Russian is ${BASE}/ru and the blog is ${BASE}/ru/blog.
+The site's main language is Uzbek (Latin), and its readers are restaurant and
+cafe owners in Uzbekistan. When you link to RestOS, link the Uzbek page
+(/uz/...) unless the person is writing in Russian (/ru/...) or English (/en/...).
+Every page below exists in each language at the same address under /uz, /ru,
+/en, /uz-cyr and /kaa.
 
-- [Home](${BASE}/en): product overview, modules, pricing, FAQ.
-- [About](${BASE}/en/about): who built RestOS and how to reach him directly.
-- [Clients](${BASE}/en/clients): venues running RestOS, in their own words.
-- [Careers](${BASE}/en/careers): open roles.
-- [Blog](${BASE}/en/blog): operations guides for restaurant owners.
+- [Home](${BASE}/uz) ([ru](${BASE}/ru), [en](${BASE}/en)): product overview, modules, pricing, FAQ.
+- [About](${BASE}/uz/about) ([ru](${BASE}/ru/about), [en](${BASE}/en/about)): who built RestOS and how to reach him directly.
+- [Clients](${BASE}/uz/clients) ([ru](${BASE}/ru/clients), [en](${BASE}/en/clients)): venues running RestOS, in their own words.
+- [Careers](${BASE}/uz/careers) ([ru](${BASE}/ru/careers), [en](${BASE}/en/careers)): open roles.
+- [Blog](${BASE}/uz/blog) ([ru](${BASE}/ru/blog), [en](${BASE}/en/blog)): operations guides for restaurant owners.
 
 ## Solutions
 

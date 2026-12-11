@@ -40,7 +40,10 @@ export function attribution() {
 
   const a = {
     source: q.get('utm_source') || (q.get('fbclid') ? 'meta' : q.get('gclid') ? 'google_ads' : refHost || 'direct'),
-    medium: q.get('utm_medium') || (q.get('fbclid') || q.get('gclid') ? 'paid' : refHost ? 'referral' : 'none'),
+    // gclid is only added by Google Ads. fbclid is added to EVERY link tapped
+    // in Facebook or Instagram, paid or not (a bio link, a shared post), so it
+    // says "social", not "paid"; an ad is known by its utm tags.
+    medium: q.get('utm_medium') || (q.get('gclid') ? 'paid' : q.get('fbclid') ? 'social' : refHost ? 'referral' : 'none'),
     campaign: q.get('utm_campaign') || '',
     landing: window.location.pathname,
   };

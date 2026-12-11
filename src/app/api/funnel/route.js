@@ -102,7 +102,7 @@ nav a{margin-right:12px;color:#0f2d24}.wrap{overflow-x:auto}
 <div class="wrap" style="margin-top:10px">${table(['Leads by the button that opened the form', 'Leads'], r.ctaLeads)}</div>
 
 <h2>Where visits came from</h2>
-<p>From the ad link's utm tags, Instagram/Facebook click ids, or the referring site.</p>
+<p>From the link's utm tags (ChatGPT adds utm_source=chatgpt.com to links it shows), or the referring site. "meta / social" is any link tapped inside Instagram or Facebook, paid or not; an ad shows up under its own campaign name.</p>
 <div class="wrap">${table(['Source / medium / campaign', 'Visits', 'Called or wrote', 'Leads', 'Leads %'], r.sources.map((s) => [s.source, s.visits, s.contacts, s.leads, `${s.conversion}%`]))}</div>
 
 <h2>What became of the leads</h2>

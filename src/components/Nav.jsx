@@ -7,6 +7,20 @@ import { I18N } from '@/lib/i18n';
 import { localePath, isLocale } from '@/lib/locale';
 import { landingList, landingSwitchPath, SOLUTIONS_LABEL } from '@/lib/landing-pages';
 import Icon from './Icon';
+import { LOCALE } from '@/lib/locale-extras';
+import { track } from '@/lib/track';
+
+const PHONE = '+998 94 114 3232';
+const PHONE_HREF = 'tel:+998941143232';
+const TG = 'furqaty';
+// Small captions under the two ways to reach us.
+const CONTACT_TEXT = {
+  en: { call: 'Call', write: 'Write on Telegram' },
+  ru: { call: 'Позвонить', write: 'Написать в Telegram' },
+  uz: { call: "Qo'ng'iroq qilish", write: "Telegram'da yozish" },
+  'uz-cyr': { call: 'Қўнғироқ қилиш', write: 'Telegram’да ёзиш' },
+  kaa: { call: 'Qońıraw etiw', write: 'Telegram’da jazıw' },
+};
 
 const LANGS = [
   { k: 'uz', name: "O'zbekcha", flag: 'UZ' },
@@ -29,6 +43,9 @@ export default function Nav({ activePage = 'home' }) {
   const [open, setOpen] = useState(false);
   const [solOpen, setSolOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const contactLabel = (LOCALE[lang] || LOCALE.en).footer.contact;
+  const ct = CONTACT_TEXT[lang] || CONTACT_TEXT.uz;
   const pathname = usePathname();
   const router = useRouter();
   const solutions = landingList(lang);
@@ -37,6 +54,7 @@ export default function Nav({ activePage = 'home' }) {
     const onClick = (e) => {
       if (!e.target.closest('.lang-switch')) setOpen(false);
       if (!e.target.closest('.solutions-switch')) setSolOpen(false);
+      if (!e.target.closest('.contact-switch')) setContactOpen(false);
       // The panel owns the rest of the viewport, so only a tap on the bar
       // itself (outside the burger) should dismiss it.
       if (!e.target.closest('.mobile-menu') && !e.target.closest('.nav-burger')) {
@@ -136,6 +154,30 @@ export default function Nav({ activePage = 'home' }) {
           <Link href={localePath(lang, '/blog')} className={activePage === 'blog' ? 'active' : ''}>{t.nav.blog}</Link>
         </div>
         <div className="nav-right">
+          {/* The phone number used to be only in the footer. One tap from any
+              page now: call, or write on Telegram. */}
+          <div className="contact-switch">
+            <button className="contact-btn" aria-haspopup="true" aria-expanded={contactOpen} aria-label={contactLabel}
+              onClick={() => {
+                if (!contactOpen) track('cta_click', { cta: 'contacts', place: 'nav' }, lang);
+                setContactOpen(!contactOpen);
+              }}>
+              <Icon name="phone" size={15}/>
+              <span className="contact-label">{contactLabel}</span>
+            </button>
+            {contactOpen && (
+              <div className="contact-menu">
+                <a href={PHONE_HREF}>
+                  <span className="contact-ico"><Icon name="phone" size={16}/></span>
+                  <span><b>{PHONE}</b><small>{ct.call}</small></span>
+                </a>
+                <a href={`https://t.me/${TG}`} target="_blank" rel="noreferrer">
+                  <span className="contact-ico"><Icon name="telegram" size={16}/></span>
+                  <span><b>@{TG}</b><small>{ct.write}</small></span>
+                </a>
+              </div>
+            )}
+          </div>
           <button className="lang-switch" onClick={(e) => { e.stopPropagation(); setOpen(o => !o); }}>
             <Icon name="globe" size={14}/>
             {LANGS.find(l => l.k === lang)?.flag || 'EN'}
@@ -208,6 +250,10 @@ export default function Nav({ activePage = 'home' }) {
             <button className="btn btn-primary btn-lg" onClick={() => { closeMenu(); openFoodCost('nav_mobile'); }}>
               {t.nav.foodcost} <Icon name="arrow" size={14}/>
             </button>
+          </div>
+          <div className="mm-contacts">
+            <a href={PHONE_HREF}><Icon name="phone" size={16}/>{PHONE}</a>
+            <a href={`https://t.me/${TG}`} target="_blank" rel="noreferrer"><Icon name="telegram" size={16}/>@{TG}</a>
           </div>
         </div>
       )}
