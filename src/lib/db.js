@@ -129,6 +129,8 @@ function migrate(db) {
   if (!has('meta_title')) db.exec('ALTER TABLE posts ADD COLUMN meta_title TEXT');
   if (!has('meta_description')) db.exec('ALTER TABLE posts ADD COLUMN meta_description TEXT');
   if (!has('keywords')) db.exec('ALTER TABLE posts ADD COLUMN keywords TEXT');
+  // Optional cover photo (lib/media.js). Without one the post shows its letter card.
+  if (!has('cover_image')) db.exec('ALTER TABLE posts ADD COLUMN cover_image TEXT');
 
   // Lead board (lib/leads.js): each lead carries where it is in the pipeline
   // and the owner's notes. Existing leads start as 'new'.

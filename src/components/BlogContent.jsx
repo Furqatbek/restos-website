@@ -135,8 +135,9 @@ export default function BlogContent({ initialPosts = [], initialFeatured = null,
             <div style={emptyStyle}>…</div>
           ) : featured ? (
             <Link href={localePath(lang, `/blog/${featured.slug || featured.id}`)} className="featured-post">
-              <div className="pcover">
-                <div className="glyph">{featured.glyph}</div>
+              <div className={'pcover' + (featured.cover_image ? ' has-photo' : '')}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {featured.cover_image ? <img src={featured.cover_image} alt="" decoding="async"/> : <div className="glyph">{featured.glyph}</div>}
               </div>
               <div className="pbody">
                 <div className="pcat">{featured.category}</div>
@@ -165,8 +166,9 @@ export default function BlogContent({ initialPosts = [], initialFeatured = null,
             <div className="blog-grid">
               {posts.map(p => (
                 <Link href={localePath(lang, `/blog/${p.slug || p.id}`)} className="blog-card" key={p.id}>
-                  <div className={`pthumb ${p.color}`}>
-                    <div className="glyph">{p.glyph}</div>
+                  <div className={`pthumb ${p.color}${p.cover_image ? ' has-photo' : ''}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {p.cover_image ? <img src={p.cover_image} alt="" loading="lazy" decoding="async"/> : <div className="glyph">{p.glyph}</div>}
                   </div>
                   <div className="pbody">
                     <div className="pcat">{p.category}</div>

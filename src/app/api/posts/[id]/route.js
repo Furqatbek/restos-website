@@ -4,6 +4,7 @@ import { isAdmin, unauthorized } from '@/lib/admin';
 import db from '@/lib/db';
 import { publishToTelegram } from '@/lib/telegram';
 import { slugify, uniqueSlug } from '@/lib/slugify';
+import { normalizeCover } from '@/lib/media';
 
 export async function GET(req, { params }) {
   const row = db.prepare('SELECT * FROM posts WHERE id = ?').get(params.id);
@@ -31,6 +32,13 @@ export async function PUT(req, { params }) {
   const meta_title = payload.meta_title?.trim() ?? existing.meta_title;
   const meta_description = payload.meta_description?.trim() ?? existing.meta_description;
   const keywords = payload.keywords?.trim() ?? existing.keywords;
+  // Left out: keep the cover. Empty string or null: remove it.
+  let cover_image = existing.cover_image;
+  if (payload.cover_image !== undefined) {
+    try { cover_image = normalizeCover(payload.cover_image); } catch (err) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
+  }
   // Slug stays stable for SEO unless explicitly provided; keep existing otherwise.
   let slug = existing.slug;
   if (payload.slug?.trim()) {
@@ -54,10 +62,10 @@ export async function PUT(req, { params }) {
 
   db.prepare(
     `UPDATE posts SET title=?, slug=?, excerpt=?, body=?, category=?, glyph=?, color=?, read_time=?,
-     lang=?, featured=?, status=?, meta_title=?, meta_description=?, keywords=?,
+     lang=?, featured=?, status=?, meta_title=?, meta_description=?, keywords=?, cover_image=?,
      published_at=?, updated_at=CURRENT_TIMESTAMP WHERE id=?`
   ).run(title, slug, excerpt, body, category, glyph, color, read_time, lang, featured, status,
-    meta_title, meta_description, keywords, published_at, params.id);
+    meta_title, meta_description, keywords, cover_image, published_at, params.id);
 
   const updated = db.prepare('SELECT * FROM posts WHERE id = ?').get(params.id);
 

@@ -1,4 +1,5 @@
 import { generatePostImage } from './image-gen';
+import { coverBytes, coverUrl } from './media';
 
 export async function notifyLead(lead) {
   const TOKEN = process.env.TELEGRAM_LEADS_BOT_TOKEN;
@@ -127,20 +128,20 @@ export async function publishToTelegram(post) {
   }
 
   try {
-    const [imageBuffer, caption] = await Promise.all([
-      generatePostImage(post),
-      Promise.resolve(buildCaption(post)),
-    ]);
-
+    const caption = buildCaption(post);
     const form = new FormData();
     form.append('chat_id', CHANNEL);
     form.append('caption', caption);
     form.append('parse_mode', 'HTML');
-    form.append(
-      'photo',
-      new Blob([imageBuffer], { type: 'image/png' }),
-      `post-${post.id}.png`,
-    );
+    // The post's own cover photo when it has one; otherwise the letter card.
+    const own = coverBytes(post.cover_image);
+    if (own) {
+      form.append('photo', new Blob([own.buf], { type: own.type }), `post-${post.id}.${own.type.split('/')[1]}`);
+    } else if (post.cover_image) {
+      form.append('photo', coverUrl(post.cover_image)); // hosted elsewhere: Telegram fetches it
+    } else {
+      form.append('photo', new Blob([await generatePostImage(post)], { type: 'image/png' }), `post-${post.id}.png`);
+    }
 
     const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, {
       method: 'POST',

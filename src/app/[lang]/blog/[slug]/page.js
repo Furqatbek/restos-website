@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
+import { coverUrl } from '@/lib/media';
 import db from '@/lib/db';
 import { renderMarkdown } from '@/lib/markdown';
 import { localePath, isLocale, DEFAULT_LOCALE } from '@/lib/locale';
@@ -32,7 +33,7 @@ function relatedPosts(post) {
   try {
     return db
       .prepare(
-        `SELECT id, title, slug, category, glyph, color, read_time FROM posts
+        `SELECT id, title, slug, category, glyph, color, read_time, cover_image FROM posts
          WHERE status = 'published' AND lang = ? AND id != ? AND slug IS NOT NULL
          ORDER BY (category = ?) DESC, COALESCE(published_at, created_at) DESC
          LIMIT 3`
@@ -79,7 +80,10 @@ export function generateMetadata({ params }) {
   const seoTitle = post.meta_title?.trim() || post.title;
   const description = metaDescription(post);
   const canonical = `${BASE}/${canonicalLang(post)}/blog/${post.slug}`;
-  const ogImage = { url: `${BASE}/api/posts/${post.id}/og`, width: 1200, height: 630, alt: post.title };
+  // The post's own cover photo when it has one; otherwise the generated card.
+  const ogImage = post.cover_image
+    ? { url: coverUrl(post.cover_image), alt: post.title }
+    : { url: `${BASE}/api/posts/${post.id}/og`, width: 1200, height: 630, alt: post.title };
   return {
     // The layout appends " | RestOS". A meta_title that already names the brand
     // (the writing guide suggests it) was shown as "… | RestOS | RestOS".
@@ -129,7 +133,7 @@ export default function BlogPost({ params }) {
     '@type': 'Article',
     headline: post.title,
     description: metaDescription(post),
-    image: `${BASE}/api/posts/${post.id}/og`,
+    image: post.cover_image ? coverUrl(post.cover_image) : `${BASE}/api/posts/${post.id}/og`,
     inLanguage: post.lang || 'en',
     articleSection: post.category || undefined,
     keywords: post.keywords || undefined,
@@ -178,9 +182,16 @@ export default function BlogPost({ params }) {
             </div>
           </header>
 
-          <div className={`post-cover ${post.color}`}>
-            <div className="glyph">{post.glyph}</div>
-          </div>
+          {post.cover_image ? (
+            <div className="post-cover has-photo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={post.cover_image} alt={post.title} fetchPriority="high" decoding="async"/>
+            </div>
+          ) : (
+            <div className={`post-cover ${post.color}`}>
+              <div className="glyph">{post.glyph}</div>
+            </div>
+          )}
 
           {bodyHtml ? (
             <div className="post-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
@@ -201,8 +212,9 @@ export default function BlogPost({ params }) {
               <div className="post-more-grid">
                 {more.map((p) => (
                   <Link key={p.id} className="blog-card" href={localePath(cLang, `/blog/${p.slug}`)}>
-                    <div className={`pthumb ${p.color}`}>
-                      <div className="glyph">{p.glyph}</div>
+                    <div className={`pthumb ${p.color}${p.cover_image ? ' has-photo' : ''}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {p.cover_image ? <img src={p.cover_image} alt="" loading="lazy" decoding="async"/> : <div className="glyph">{p.glyph}</div>}
                     </div>
                     <div className="pbody">
                       <div className="pcat">{p.category}</div>

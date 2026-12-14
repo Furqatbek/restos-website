@@ -73,6 +73,33 @@ curl -X POST https://restos.uz/api/posts \
 | `glyph` | — | `R` | The big letter on the card image. |
 | `color` | — | `b1` | Card theme: `b1`–`b6` **only**. |
 | `read_time` | — | `5` | Minutes. |
+| `cover_image` | — | — | Cover photo. Without it the post shows its letter card. See **Cover photo** below. |
+
+## Cover photo
+
+A post can carry its own photo. It is shown at the top of the article, on the
+blog cards, in link previews (Telegram, Instagram, Google) and in the Telegram
+channel post.
+
+1. Upload the photo (JPG, PNG or WebP, up to 5 MB; 16:9 looks best, e.g. 1600×900):
+
+   ```bash
+   curl -s -X POST https://restos.uz/api/media \
+     -H "Authorization: Bearer $ADMIN_TOKEN" -F "file=@photo.jpg"
+   # → {"ok":true,"url":"/media/photo-3fa9c1.jpg", ...}
+   ```
+
+2. Put the returned `url` in the post, when creating it or later:
+
+   ```bash
+   curl -X PUT https://restos.uz/api/posts/7 \
+     -H "Content-Type: application/json" -H "Authorization: Bearer $ADMIN_TOKEN" \
+     -d '{ "cover_image": "/media/photo-3fa9c1.jpg" }'
+   ```
+
+`"cover_image": ""` removes the photo and brings the letter card back. An
+`https://` address of a picture hosted elsewhere also works. Uploaded photos
+are kept in the data volume, so rebuilding the site does not lose them.
 
 ### SEO fields (all optional)
 

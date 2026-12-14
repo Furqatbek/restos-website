@@ -34,7 +34,7 @@ function listingPosts(lang) {
   try {
     return db
       .prepare(
-        `SELECT id, title, slug, excerpt, category, glyph, color, read_time,
+        `SELECT id, title, slug, excerpt, category, glyph, color, read_time, cover_image,
                 featured, published_at, created_at
          FROM posts
          WHERE status = 'published' AND lang = ? AND slug IS NOT NULL

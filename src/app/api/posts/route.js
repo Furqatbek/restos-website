@@ -4,6 +4,7 @@ import { isAdmin, unauthorized } from '@/lib/admin';
 import db from '@/lib/db';
 import { publishToTelegram } from '@/lib/telegram';
 import { slugify, uniqueSlug } from '@/lib/slugify';
+import { normalizeCover } from '@/lib/media';
 
 export async function GET(req) {
   const { searchParams } = new URL(req.url);
@@ -32,7 +33,7 @@ export async function POST(req) {
     title, slug, excerpt, body, category, glyph = 'R', color = 'b1',
     read_time = 5, lang = 'en', featured = false,
     status = 'draft', published_at,
-    meta_title, meta_description, keywords,
+    meta_title, meta_description, keywords, cover_image,
   } = await req.json();
 
   if (!title?.trim()) {
@@ -40,6 +41,11 @@ export async function POST(req) {
   }
   if (!['draft', 'published'].includes(status)) {
     return NextResponse.json({ error: 'status must be draft or published' }, { status: 400 });
+  }
+
+  let cover;
+  try { cover = normalizeCover(cover_image); } catch (err) {
+    return NextResponse.json({ error: err.message }, { status: 400 });
   }
 
   const pubAt = status === 'published'
@@ -54,12 +60,12 @@ export async function POST(req) {
   );
 
   const result = db.prepare(
-    `INSERT INTO posts (title, slug, excerpt, body, category, glyph, color, read_time, lang, featured, status, meta_title, meta_description, keywords, published_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO posts (title, slug, excerpt, body, category, glyph, color, read_time, lang, featured, status, meta_title, meta_description, keywords, cover_image, published_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(
     title.trim(), finalSlug, excerpt?.trim() || null, body?.trim() || null, category?.trim() || null,
     glyph, color, read_time, lang, featured ? 1 : 0, status,
-    meta_title?.trim() || null, meta_description?.trim() || null, keywords?.trim() || null, pubAt
+    meta_title?.trim() || null, meta_description?.trim() || null, keywords?.trim() || null, cover, pubAt
   );
 
   const row = db.prepare('SELECT * FROM posts WHERE id = ?').get(result.lastInsertRowid);
