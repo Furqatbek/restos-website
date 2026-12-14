@@ -81,7 +81,9 @@ export function generateMetadata({ params }) {
   const canonical = `${BASE}/${canonicalLang(post)}/blog/${post.slug}`;
   const ogImage = { url: `${BASE}/api/posts/${post.id}/og`, width: 1200, height: 630, alt: post.title };
   return {
-    title: seoTitle,
+    // The layout appends " | RestOS". A meta_title that already names the brand
+    // (the writing guide suggests it) was shown as "… | RestOS | RestOS".
+    title: /restos/i.test(seoTitle) ? { absolute: seoTitle } : seoTitle,
     description,
     keywords: post.keywords ? post.keywords.split(',').map((k) => k.trim()).filter(Boolean) : undefined,
     alternates: { canonical },
