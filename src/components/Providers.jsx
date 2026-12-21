@@ -4,6 +4,7 @@ import DemoModal from './DemoModal';
 import FoodCostModal from './FoodCostModal';
 import FunnelTracker from './FunnelTracker';
 import HelpPopup from './HelpPopup';
+import MetrikaHits from './MetrikaHits';
 
 export function Providers({ children, initialLang }) {
   return (
@@ -13,6 +14,7 @@ export function Providers({ children, initialLang }) {
       <FoodCostModal/>
       <FunnelTracker/>
       <HelpPopup/>
+      <MetrikaHits/>
     </AppProvider>
   );
 }

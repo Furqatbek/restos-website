@@ -142,7 +142,7 @@ export default function HelpPopup() {
           <form onSubmit={submit} onFocusCapture={funnel.onFocusCapture}>
             <label className="help-label" htmlFor="help-phone">{t.phone}</label>
             <div className="help-row">
-              <input id="help-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel"
+              <input id="help-phone" className="ym-disable-keys" name="phone" type="tel" inputMode="tel" autoComplete="tel"
                 value={phone} onChange={(e) => { setPhone(e.target.value); if (state === 'error' || state === 'neterror') setState('idle'); }}/>
               <button type="submit" disabled={state === 'sending'}>
                 {state === 'sending' ? t.sending : t.send}

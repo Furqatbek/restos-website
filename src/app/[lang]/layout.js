@@ -7,7 +7,7 @@ import { LOCALE } from '@/lib/locale-extras';
 import { LOCALES, DEFAULT_LOCALE, HTML_LANG, OG_LOCALE, isLocale } from '@/lib/locale';
 import { offerLowPrice, offerHighPrice, priceRangeLabel, setupFeeSentence } from '@/lib/pricing';
 import '../globals.css';
-import { META_PIXEL_ID } from '@/lib/analytics-config';
+import { META_PIXEL_ID, YANDEX_METRIKA_ID } from '@/lib/analytics-config';
 
 const GA_ID = 'G-2992TGBM5Y';
 // Meta pixel ID lives in lib/analytics-config.js (the privacy policy reads it too).
@@ -223,6 +223,22 @@ export default function RootLayout({ children, params }) {
         <Script id="ga-init" strategy="afterInteractive">
           {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');`}
         </Script>
+        {/* Yandex Metrika, as issued by Yandex (same options). It runs once the
+            page is interactive; components/MetrikaHits.jsx reports the later
+            pages of a visit, which load without a full page reload. */}
+        {YANDEX_METRIKA_ID > 0 && (
+          <>
+            <Script id="yandex-metrika" strategy="afterInteractive">
+              {`(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=${YANDEX_METRIKA_ID}','ym');ym(${YANDEX_METRIKA_ID},'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});`}
+            </Script>
+            <noscript>
+              <div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`https://mc.yandex.ru/watch/${YANDEX_METRIKA_ID}`} style={{ position: 'absolute', left: '-9999px' }} alt="" />
+              </div>
+            </noscript>
+          </>
+        )}
         {META_PIXEL_ID && (
           <Script id="meta-pixel" strategy="afterInteractive">
             {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`}

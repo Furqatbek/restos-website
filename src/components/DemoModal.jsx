@@ -134,19 +134,19 @@ export default function DemoModal() {
               <form className="modal-form" onSubmit={submit} onFocusCapture={funnel.onFocusCapture}>
                 <label className="field">
                   <span>{l.name} <em>*</em></span>
-                  <input type="text" name="name" required value={form.name}
+                  <input className="ym-disable-keys" type="text" name="name" required value={form.name}
                     onChange={e => setForm({ ...form, name: e.target.value })}
                     placeholder="Dilnoza R."/>
                 </label>
                 <label className="field">
                   <span>{l.phone} <em>*</em></span>
-                  <input type="tel" name="phone" required value={form.phone}
+                  <input className="ym-disable-keys" type="tel" name="phone" required value={form.phone}
                     onChange={e => setForm({ ...form, phone: e.target.value })}
                     placeholder="+998 71 200 0000"/>
                 </label>
                 <label className="field">
                   <span>{l.company} <em>*</em></span>
-                  <input type="text" name="company" required value={form.company}
+                  <input className="ym-disable-keys" type="text" name="company" required value={form.company}
                     onChange={e => setForm({ ...form, company: e.target.value })}
                     placeholder="Chinor Bistro"/>
                 </label>

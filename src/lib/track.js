@@ -1,4 +1,5 @@
 'use client';
+import { YANDEX_METRIKA_ID } from '@/lib/analytics-config';
 
 // Visitor funnel tracking. One call records an event in three places:
 //   1. our own database (/api/events) — survives ad blockers, and
@@ -75,6 +76,8 @@ export function isEngaged() {
   return store('session')?.getItem('restos-engaged') === '1';
 }
 
+const METRIKA_GOALS = new Set(['generate_lead', 'contact_click', 'cta_click', 'form_start']);
+
 // Our names → Meta's standard events. Anything else goes as a custom event.
 const META = { generate_lead: 'Lead', contact_click: 'Contact' };
 
@@ -103,6 +106,14 @@ export function track(event_type, data, lang, { beacon = false } = {}) {
   try {
     if (event_type !== 'page_view' && typeof window.gtag === 'function') {
       window.gtag('event', event_type, { ...(data || {}), language: lang });
+    }
+  } catch (_) { /* ignore */ }
+
+  // Yandex Metrika goals. Create each one in Metrika as a "JavaScript event"
+  // goal with the same identifier for it to be counted.
+  try {
+    if (YANDEX_METRIKA_ID > 0 && typeof window.ym === 'function' && METRIKA_GOALS.has(event_type)) {
+      window.ym(YANDEX_METRIKA_ID, 'reachGoal', event_type, data || {});
     }
   } catch (_) { /* ignore */ }
 

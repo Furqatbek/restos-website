@@ -144,17 +144,17 @@ export default function FoodCostModal() {
               <label>
                 <span>{c.phone}</span>
                 <input
-                  type="tel" name="phone" required value={form.phone} onChange={set('phone')}
+                  className="ym-disable-keys" type="tel" name="phone" required value={form.phone} onChange={set('phone')}
                   placeholder="+998 90 123 45 67" inputMode="tel"
                 />
               </label>
               <label>
                 <span>{c.venue} <em>({c.optional})</em></span>
-                <input type="text" name="venue" value={form.venue} onChange={set('venue')} />
+                <input className="ym-disable-keys" type="text" name="venue" value={form.venue} onChange={set('venue')} />
               </label>
               <label>
                 <span>{c.contact} <em>({c.optional})</em></span>
-                <input type="text" name="contact" value={form.contact} onChange={set('contact')} />
+                <input className="ym-disable-keys" type="text" name="contact" value={form.contact} onChange={set('contact')} />
               </label>
               <label>
                 <span>{c.venuesCount} <em>({c.optional})</em></span>

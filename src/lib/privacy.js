@@ -4,12 +4,13 @@
 //   storage      lib/db.js (SQLite on our server)
 //   statistics   lib/track.js, components/FunnelTracker.jsx, api/events
 //   alerts       lib/telegram.js (each lead is sent to our Telegram chat)
-//   analytics    GA4 in app/[lang]/layout.js; Meta pixel when META_PIXEL_ID is set
+//   analytics    GA4 and Yandex Metrika (with session replay) in app/[lang]/layout.js;
+//                Meta pixel when META_PIXEL_ID is set
 //   retention    lib/retention.js deletes leads and statistics on schedule
 
 import { META_PIXEL_ID } from './analytics-config';
 
-export const PRIVACY_UPDATED = '2026-11-18';
+export const PRIVACY_UPDATED = '2026-12-21';
 export const STATS_RETENTION_MONTHS = 13;
 // Leads (demo and food-cost requests) and the old blog signup emails are
 // deleted this long after they were sent, automatically (lib/retention.js),
@@ -40,7 +41,7 @@ const T = {
     title: 'Maxfiylik siyosati',
     description: "RestOS saytida qanday ma'lumot to'planadi, nima uchun, kim ko'radi va uni qanday o'chirish mumkin.",
     updatedLabel: 'Oxirgi yangilanish',
-    updated: '2026-yil 18-noyabr',
+    updated: '2026-yil 21-dekabr',
     intro: "Bu sahifa restos.uz saytida qanday ma'lumot to'plashimiz, undan nima uchun foydalanishimiz va kimga berishimizni tushuntiradi. Biz faqat siz bilan bog'lanish va saytni yaxshilash uchun kerak bo'lgan narsani to'playmiz. Ma'lumotlaringizni sotmaymiz.",
     sections: [
       { h2: 'Biz kimmiz', paras: [
@@ -60,6 +61,7 @@ const T = {
         "restos-lang — tanlagan tilingizni eslab qoladi, 1 yil saqlanadi.",
         "Tashrif identifikatori va manbasi — tasodifiy raqam va sizni olib kelgan havola. Brauzer sessiyasi xotirasida turadi va oyna yopilganda o'chadi.",
         "Google Analytics cookie fayllari (_ga va boshqalar) — Google tomonidan o'rnatiladi.",
+        "Yandex Metrika cookie fayllari (_ym_uid va boshqalar) — Yandex tomonidan o'rnatiladi.",
         ...(META_PIXEL_ID ? ["Meta piksel cookie fayllari (_fbp va boshqalar) — Meta tomonidan o'rnatiladi."] : []),
         "Brauzer sozlamalarida cookie fayllarni o'chirib qo'yishingiz mumkin; sayt ishlashda davom etadi.",
       ] },
@@ -67,6 +69,7 @@ const T = {
         "Biz — RestOS jamoasi.",
         "Telegram: har bir yangi so'rov (ism, telefon, muassasa nomi, manba) Telegram serverlari orqali bizning ichki chatimizga yuboriladi, shunda tezroq qo'ng'iroq qilamiz. Telegram serverlari O'zbekistondan tashqarida joylashgan.",
         "Google (Google Analytics): tashrif statistikasini oladi — ism yoki telefon raqamisiz. Google IP manzilingizni o'z qoidalariga ko'ra qayta ishlaydi.",
+        "Yandex (Yandex Metrika): tashrif statistikasini va sahifadagi harakatlaringiz yozuvini oladi — sichqoncha harakati, bosishlar, sahifani aylantirish. Bu saytning qayeri noqulayligini ko'rish uchun. Shakllarga yozgan matningiz yozib olinmaydi. Yandex serverlari O'zbekistondan tashqarida joylashgan.",
         ...(META_PIXEL_ID ? ["Meta (Instagram, Facebook): saytda so'rov yuborganingiz yoki telefon/Telegram tugmasini bosganingiz haqida xabar oladi — ism, raqam yoki yozgan matningizsiz. Bu reklamamizni kerakli odamlarga ko'rsatish uchun."] : []),
         "Ma'lumotlarni boshqa hech kimga sotmaymiz va bermaymiz, qonun talab qilgan hollar bundan mustasno.",
       ] },
@@ -78,6 +81,7 @@ const T = {
         `Blogga email obunasi yopilgan, yangi manzillar yig'ilmaydi. Avval yig'ilganlari yozilgan kundan ${LEAD_RETENTION_MONTHS} oy o'tib avtomatik o'chiriladi.`,
         `Tashrif statistikasi — ${STATS_RETENTION_MONTHS} oy, keyin avtomatik o'chiriladi.`,
         "Google Analytics ma'lumotlari — Google Analytics hisobimizda belgilangan muddat davomida.",
+        "Yandex Metrika ma'lumotlari — Yandex belgilagan muddat davomida.",
       ] },
       { h2: 'Sizning huquqlaringiz', paras: [
         "O'zbekiston Respublikasining \"Shaxsga doir ma'lumotlar to'g'risida\"gi Qonuniga (O'RQ-547) muvofiq siz quyidagilarga haqlisiz: biz siz haqingizda qanday ma'lumot saqlayotganimizni bilish va nusxasini olish, uni tuzatish, o'chirish, shuningdek ma'lumotlaringizni qayta ishlashga rozilikni qaytarib olish. Shikoyatingiz bo'lsa, shaxsga doir ma'lumotlar bo'yicha vakolatli davlat organiga murojaat qilishingiz mumkin.",
@@ -96,7 +100,7 @@ const T = {
     title: 'Политика конфиденциальности',
     description: 'Какие данные собирает сайт RestOS, зачем, кто их видит и как их удалить.',
     updatedLabel: 'Последнее обновление',
-    updated: '18 ноября 2026 г.',
+    updated: '21 декабря 2026 г.',
     intro: 'Эта страница объясняет, какие данные мы собираем на сайте restos.uz, зачем и кому их передаём. Мы собираем только то, что нужно, чтобы связаться с вами и сделать сайт понятнее. Мы не продаём ваши данные.',
     sections: [
       { h2: 'Кто мы', paras: [
@@ -116,6 +120,7 @@ const T = {
         'restos-lang — запоминает выбранный язык, хранится 1 год.',
         'Идентификатор визита и его источник — случайный номер и ссылка, по которой вы пришли. Хранятся в памяти сессии браузера и удаляются, когда вы закрываете вкладку.',
         'Cookie Google Analytics (_ga и другие) — устанавливает Google.',
+        'Cookie Яндекс Метрики (_ym_uid и другие) — устанавливает Яндекс.',
         ...(META_PIXEL_ID ? ['Cookie пикселя Meta (_fbp и другие) — устанавливает Meta.'] : []),
         'Cookie можно отключить в настройках браузера; сайт продолжит работать.',
       ] },
@@ -123,6 +128,7 @@ const T = {
         'Мы — команда RestOS.',
         'Telegram: каждая новая заявка (имя, телефон, заведение, источник) отправляется через серверы Telegram в наш рабочий чат, чтобы мы быстрее перезвонили. Серверы Telegram находятся за пределами Узбекистана.',
         'Google (Google Analytics): получает статистику посещений — без имени и телефона. Google обрабатывает ваш IP-адрес по своим правилам.',
+        'Яндекс (Яндекс Метрика): получает статистику посещений и запись ваших действий на странице — движения мыши, клики, прокрутку. Это нужно, чтобы видеть, где сайт неудобен. То, что вы вводите в формы, не записывается. Серверы Яндекса находятся за пределами Узбекистана.',
         ...(META_PIXEL_ID ? ['Meta (Instagram, Facebook): получает отметку о том, что вы отправили заявку или нажали на телефон или Telegram, — без имени, номера и того, что вы ввели. Чтобы показывать нашу рекламу тем, кому она нужна.'] : []),
         'Мы никому больше не продаём и не передаём данные, кроме случаев, когда этого требует закон.',
       ] },
@@ -134,6 +140,7 @@ const T = {
         `Email-подписка на блог закрыта, новые адреса не собираются. Собранные ранее удаляются автоматически через ${LEAD_RETENTION_MONTHS} месяцев после подписки.`,
         `Статистика посещений — ${STATS_RETENTION_MONTHS} месяцев, затем удаляется автоматически.`,
         'Данные Google Analytics — в течение срока, заданного в нашем аккаунте Google Analytics.',
+        'Данные Яндекс Метрики — в течение срока, установленного Яндексом.',
       ] },
       { h2: 'Ваши права', paras: [
         'По Закону Республики Узбекистан «О персональных данных» (ЗРУ-547) вы вправе узнать, какие данные о вас мы храним, получить их копию, исправить их, удалить, а также отозвать согласие на обработку. Если у вас есть жалоба, вы можете обратиться в уполномоченный государственный орган по персональным данным.',
@@ -152,7 +159,7 @@ const T = {
     title: 'Privacy policy',
     description: 'What data the RestOS website collects, why, who sees it and how to have it deleted.',
     updatedLabel: 'Last updated',
-    updated: '18 November 2026',
+    updated: '21 December 2026',
     intro: 'This page explains what data we collect on restos.uz, why, and who we share it with. We collect only what we need to contact you and to make the site clearer. We do not sell your data.',
     sections: [
       { h2: 'Who we are', paras: [
@@ -172,6 +179,7 @@ const T = {
         'restos-lang remembers your language, kept for 1 year.',
         'A visit id and its source: a random number and the link that brought you. Kept in the browser session and deleted when you close the tab.',
         'Google Analytics cookies (_ga and others), set by Google.',
+        'Yandex Metrika cookies (_ym_uid and others), set by Yandex.',
         ...(META_PIXEL_ID ? ['Meta pixel cookies (_fbp and others), set by Meta.'] : []),
         'You can turn cookies off in your browser settings; the site keeps working.',
       ] },
@@ -179,6 +187,7 @@ const T = {
         'Us, the RestOS team.',
         'Telegram: each new request (name, phone, venue, source) is sent through Telegram\'s servers to our team chat so we can call back sooner. Telegram\'s servers are outside Uzbekistan.',
         'Google (Google Analytics) receives the visit statistics, without your name or phone number. Google processes your IP address under its own terms.',
+        'Yandex (Yandex Metrika) receives the visit statistics and a recording of what you do on the page: mouse movement, clicks and scrolling. This is to see where the site is awkward to use. What you type into forms is not recorded. Yandex servers are outside Uzbekistan.',
         ...(META_PIXEL_ID ? ['Meta (Instagram, Facebook) is told when you send a request or tap the phone or Telegram link, without your name, number or anything you typed. This lets us show our ads to the right people.'] : []),
         'We do not sell or give your data to anyone else, except where the law requires it.',
       ] },
@@ -190,6 +199,7 @@ const T = {
         `The blog's email subscription is closed and no new addresses are collected. Addresses collected earlier are deleted automatically ${LEAD_RETENTION_MONTHS} months after signup.`,
         `Visit statistics: ${STATS_RETENTION_MONTHS} months, then deleted automatically.`,
         'Google Analytics data: for the period set in our Google Analytics account.',
+        'Yandex Metrika data: for the period set by Yandex.',
       ] },
       { h2: 'Your rights', paras: [
         'Under the Law of the Republic of Uzbekistan "On Personal Data" (ZRU-547) you may find out what data we hold about you, get a copy, have it corrected or deleted, and withdraw your consent to its processing. If you have a complaint, you may turn to the authorised state body for personal data.',
