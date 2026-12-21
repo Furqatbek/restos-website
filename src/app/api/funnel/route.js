@@ -70,7 +70,7 @@ nav a{margin-right:12px;color:#0f2d24}.wrap{overflow-x:auto}
 </style></head><body><main>
 <h1>Where visitors leave · last ${days} days</h1>
 <p>${r.visits} visits. A visit is one browser tab; known crawlers and your own browser are not counted.</p>
-<p><strong>${r.active} visits showed activity</strong> (scrolled, clicked, opened a second page, or stayed over 3 seconds). The other ${r.noActivity} opened one page and were gone at once: automated visitors and instant bounces, which cannot be told apart.</p>
+<p><strong>${r.humans} visits were certainly a person</strong>: a real touch, mouse move, key press or click (counted from 21 December 2026; earlier visits have no such record). ${r.active} visits showed any activity at all, which includes crawlers that scroll. ${r.noActivity} opened one page and were gone at once.</p>
 <nav>${[7, 30, 90].map((d) => `<a href="${esc(link(d))}">${d} days</a>`).join('')}</nav>
 
 <h2>The funnel</h2>

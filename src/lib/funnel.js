@@ -52,6 +52,7 @@ export function buildFunnel(rows) {
   const langs = {};
   let noResult = 0;
   let noActivity = 0;
+  let humans = 0;
   let helpShown = 0;
   let noLeaveSignal = 0;
 
@@ -84,6 +85,8 @@ export function buildFunnel(rows) {
     const longest = allLeaves.reduce((m, e) => Math.max(m, e.data.seconds || 0), 0);
     const idle = views.length === 1 && !has('scroll_depth') && !step.clicked && !has('social_click') && longest <= 3;
     if (idle) noActivity += 1;
+    // A real touch, mouse move or key press, or anything only a person does.
+    if (has('human') || step.clicked || step.started || has('social_click')) humans += 1;
 
     for (const e of events) {
       const d = e.data;
@@ -144,6 +147,7 @@ export function buildFunnel(rows) {
     visits,
     noActivity,
     active: visits - noActivity,
+    humans,
     helpShown,
     steps: STEPS.map((s) => ({
       ...s,

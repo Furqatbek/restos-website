@@ -101,4 +101,15 @@ describe('funnel report', () => {
     expect(r2.noResult.medianSeconds).toBe(90);
     expect(r2.noActivity).toBe(0);
   });
+
+  // A crawler that walks the sitemap and scrolls by script is not a visitor.
+  it('counts a person only on real input', () => {
+    const r2 = buildFunnel([
+      ev('crawler', 'page_view', { path: '/kaa/modules/pos' }), ev('crawler', 'scroll_depth', { percent: 100, path: '/kaa/modules/pos' }),
+      ev('person', 'page_view', { path: '/uz' }), ev('person', 'human', { via: 'touchstart', path: '/uz' }),
+      ev('clicker', 'page_view', { path: '/uz' }), ev('clicker', 'cta_click', { cta: 'demo', place: 'nav' }),
+    ]);
+    expect(r2.visits).toBe(3);
+    expect(r2.humans).toBe(2);
+  });
 });

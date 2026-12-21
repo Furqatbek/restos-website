@@ -46,7 +46,10 @@ export default function FunnelTracker() {
     const onScroll = () => {
       const h = document.documentElement;
       const max = h.scrollHeight - window.innerHeight;
-      const pct = max <= 0 ? 100 : Math.round((window.scrollY / max) * 100);
+      // A page that fits the window cannot be scrolled; that used to count as
+      // 100% and made crawlers with a very tall window look like readers.
+      if (max <= 0) return;
+      const pct = Math.round((window.scrollY / max) * 100);
       for (const mark of [25, 50, 75, 100]) {
         if (pct >= mark && depth < mark) {
           depth = mark;
@@ -55,6 +58,20 @@ export default function FunnelTracker() {
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
+
+    // Proof of a person: the first real touch, mouse move, wheel or key press
+    // of the visit. A crawler scrolls by script and produces none of these.
+    const HUMAN = ['pointerdown', 'touchstart', 'mousemove', 'wheel', 'keydown'];
+    const onHuman = (e) => {
+      if (!e.isTrusted) return;
+      HUMAN.forEach((type) => window.removeEventListener(type, onHuman));
+      try {
+        if (sessionStorage.getItem('restos-human')) return;
+        sessionStorage.setItem('restos-human', '1');
+      } catch (_) { /* private mode: report once per page instead */ }
+      track('human', { via: e.type, path: pathname }, lang);
+    };
+    HUMAN.forEach((type) => window.addEventListener(type, onHuman, { passive: true }));
 
     const onClick = (e) => {
       const link = e.target.closest?.('a[href]');
@@ -96,6 +113,7 @@ export default function FunnelTracker() {
       clearTimeout(t);
       io.disconnect();
       window.removeEventListener('scroll', onScroll);
+      HUMAN.forEach((type) => window.removeEventListener(type, onHuman));
       document.removeEventListener('click', onClick);
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', leave);

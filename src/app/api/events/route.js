@@ -7,7 +7,7 @@ import { pruneOldData } from '@/lib/retention';
 // Funnel events (see lib/track.js and components/FunnelTracker.jsx), plus the
 // older ones whose rows are still in the table.
 export const ALLOWED_TYPES = new Set([
-  'page_view', 'section_view', 'scroll_depth', 'page_leave',
+  'page_view', 'section_view', 'scroll_depth', 'page_leave', 'human',
   'cta_click', 'contact_click', 'social_click',
   'form_open', 'form_start', 'form_field', 'form_error', 'form_close', 'generate_lead',
   'module_view', 'pricing_toggle', 'lang_change', 'filter_select',

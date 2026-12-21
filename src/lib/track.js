@@ -82,6 +82,9 @@ const METRIKA_GOALS = new Set(['generate_lead', 'contact_click', 'cta_click', 'f
 const META = { generate_lead: 'Lead', contact_click: 'Contact' };
 
 export function track(event_type, data, lang, { beacon = false } = {}) {
+  // A browser driven by a program announces it. Those are crawlers and
+  // monitoring tools, not visitors; a week of data was mostly them.
+  try { if (navigator.webdriver) return; } catch (_) { /* no navigator */ }
   // The help card's own opening does not count as the visitor reaching out.
   if (ENGAGING.has(event_type) && !(event_type === 'form_open' && data?.form === 'help')) {
     store('session')?.setItem('restos-engaged', '1');
